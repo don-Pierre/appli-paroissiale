@@ -39,11 +39,11 @@ export function lireJSONTolerant(texte) {
   }
 }
 
-export function lireParoisse(fichier) {
+export function lireParoisse(fichier, { projetParDefaut = '' } = {}) {
   let p;
   p = lireJSONTolerant(fs.readFileSync(fichier, 'utf8'));
   p = { ...EXEMPLE, ...p };
-  p.projet = String(p.projet || '').trim().toLowerCase();
+  p.projet = String(p.projet || '').trim().toLowerCase() || projetParDefaut;
   if (!/^[a-z0-9][a-z0-9-]{0,56}[a-z0-9]$/.test(p.projet) || p.projet === 'paroisse-maville') throw new Error('Indiquez le nom court du projet (« projet ») : minuscules, chiffres et tirets, par exemple paroisse-saint-paul.');
   // Adresse technique réelle : Cloudflare ajoute un suffixe si <projet>.pages.dev est déjà pris (notée par outils/publier.mjs).
   p.pagesDev = /^https:\/\/[a-z0-9-]+\.pages\.dev$/.test(p.pagesDev || '') ? p.pagesDev : `https://${p.projet}.pages.dev`;
@@ -52,9 +52,9 @@ export function lireParoisse(fichier) {
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(p.adresse)) throw new Error('L\'adresse doit commencer par https:// et ne contenir que le nom du site.');
   p.administrateurs = (Array.isArray(p.administrateurs) ? p.administrateurs : String(p.administrateurs || '').split(/[,;\s]+/))
     .map((x) => String(x).trim().toLowerCase()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
-  if (!p.administrateurs.length) throw new Error('Indiquez au moins une adresse dans « administrateurs » (celle du compte Enoria de la personne qui ouvrira l\'espace équipe).');
   p.enoriaClientId = String(p.enoriaClientId || '').replace(/[^0-9a-zA-Z_-]/g, '');
-  p.contactNotifications = String(p.contactNotifications || '').trim() || p.administrateurs[0];
+  // Contact indiqué aux services de notification : une adresse e-mail, sinon l'adresse de l'appli (permis par la norme).
+  p.contactNotifications = String(p.contactNotifications || '').trim() || p.administrateurs[0] || '';
   p.couleur = /^#[0-9a-f]{6}$/i.test(p.couleur || '') ? p.couleur : EXEMPLE.couleur;
   p.nomAppli = String(p.nomAppli || '').trim().slice(0, 40) || 'Paroisse';
   p.ancienneAdresse = String(p.ancienneAdresse || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
@@ -93,7 +93,7 @@ ADRESSE_PUBLIQUE = ${chaine(p.adresse)}
 ANCIENNE_ADRESSE = ${chaine(p.ancienneAdresse)}
 ENORIA_CLIENT_ID = ${chaine(p.enoriaClientId)}
 GESTION_EMAILS = ${chaine(p.administrateurs.join(','))}
-VAPID_SUJET = ${chaine('mailto:' + p.contactNotifications)}
+VAPID_SUJET = ${chaine(p.contactNotifications ? 'mailto:' + p.contactNotifications : p.adresse)}
 CF_COMPTE = ${chaine(p.compte)}
 MESURES_JEU = ${chaine(jeuMesures(p))}
 

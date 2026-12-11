@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Installer l'appli de la paroisse</title>
+<link rel="icon" href="/icone-192.png?v=2" type="image/png">
+<link rel="stylesheet" href="/app.css">
+<style>
+  .installation h1 { font: 700 1.6rem/1.25 var(--titre); margin: 1.6rem 0 .4rem; }
+  .installation h2 { font: 700 1.15rem var(--titre); margin: 0 0 .3rem; }
+  .installation .etape { counter-increment: etape; }
+  .installation .etape h2::before { content: counter(etape) ". "; color: var(--brique); }
+  .installation .aide { color: var(--pierre); font-size: .92rem; margin: .3rem 0 0; }
+  .installation .a-copier { display: flex; gap: .5rem; align-items: center; margin: .35rem 0; }
+  .installation .a-copier code { flex: 1; padding: .5rem .6rem; border-radius: 10px; background: var(--fond); border: 1px solid var(--ligne); font-size: .9rem; overflow-wrap: anywhere; }
+  .installation .teintes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+  .installation .teintes button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--ligne); cursor: pointer; }
+  .installation .teintes button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--encre); }
+  .installation input[type="color"] { width: 3.2rem; height: 2.4rem; padding: 2px; }
+  .installation .message { margin: 1rem 0; padding: .8rem 1rem; border-radius: 14px; background: var(--brique-voile, #fbeeec); color: var(--brique); }
+  .installation .message.ok { background: #e8f2ea; color: #1f6b3a; }
+  .installation [hidden] { display: none !important; }
+  .installation main { counter-reset: etape; }
+</style>
+</head>
+<body class="installation">
+<main class="page">
+  <h1>Installer l'appli de votre paroisse</h1>
+  <p id="intro">Bienvenue ! Encore quatre étapes, environ dix minutes. Tout le reste se règlera ensuite, petit à petit, dans l'espace équipe.</p>
+  <div id="message" role="alert" aria-live="assertive"></div>
+
+  <section class="bloc etape" id="etape-code">
+    <h2>Le code d'installation</h2>
+    <p class="aide">Il est affiché à la fin de l'installation sur GitHub : onglet « Actions » › « Publier l'appli » › cliquez sur l'exécution verte, le code est dans le résumé.</p>
+    <label for="code">Code</label>
+    <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. ABCD-EFGH-JKLM">
+    <button class="bouton" type="button" id="verifier" style="margin-top:.8rem">Continuer</button>
+  </section>
+
+  <form id="reglages" hidden>
+    <section class="bloc etape">
+      <h2>Votre paroisse</h2>
+      <label for="nom">Nom complet</label>
+      <input id="nom" required maxlength="120" placeholder="ex. Paroisse Saint-Paul de Maville">
+      <label for="nomCourt">Nom court <span class="opt">(sous l'icône du téléphone, 20 caractères au plus)</span></label>
+      <input id="nomCourt" maxlength="20" placeholder="ex. Saint-Paul">
+      <label for="ville">Ville <span class="opt">(facultatif)</span></label>
+      <input id="ville" maxlength="80" placeholder="ex. Maville">
+      <label for="couleur">Couleur principale</label>
+      <div class="a-copier"><input type="color" id="couleur" value="#2f4b6e"><span class="aide" style="margin:0">ou choisissez une teinte :</span></div>
+      <div class="teintes" id="teintes"></div>
+      <label for="logo">Logo de la paroisse <span class="opt">(facultatif : image PNG, JPEG ou WebP)</span></label>
+      <img id="apercu-logo" src="/logo.webp" alt="Logo actuel" style="max-height:80px;max-width:180px;display:block;margin:.3rem 0 .5rem;border-radius:10px;background:#fff;padding:4px;border:1px solid var(--ligne)">
+      <input id="logo" type="file" accept="image/png,image/jpeg,image/webp">
+      <p class="aide">Le nom, la couleur et le logo se changent aussi plus tard, dans l'espace équipe › Réglages › Identité.</p>
+    </section>
+
+    <section class="bloc etape">
+      <h2>Qui ouvre l'espace équipe</h2>
+      <label for="admin">Votre adresse e-mail <span class="opt">(celle de votre compte Enoria)</span></label>
+      <input id="admin" type="email" required autocomplete="email" placeholder="prenom.nom@exemple.fr">
+      <label for="autres">Autres adresses du secrétariat et des prêtres <span class="opt">(facultatif, une par ligne)</span></label>
+      <textarea id="autres" rows="3" placeholder="secretariat@exemple.fr"></textarea>
+      <p class="aide">Chaque personne devra se connecter une fois avec son compte Enoria. D'autres adresses s'ajoutent ensuite dans Réglages › Accès.</p>
+    </section>
+
+    <section class="bloc etape">
+      <h2>La connexion avec Enoria</h2>
+      <p>Dans Enoria : <b>Configuration › Intégrations › Ajouter un client</b>, puis recopiez ces quatre réglages :</p>
+      <p class="aide">Type</p><div class="a-copier"><code>Public</code></div>
+      <p class="aide">Lien de redirection</p><div class="a-copier"><code id="redirection"></code><button class="bouton second petit" type="button" data-copier="redirection">Copier</button></div>
+      <p class="aide">Types d'autorisation</p><div class="a-copier"><code id="types">authorization_code,refresh_token</code><button class="bouton second petit" type="button" data-copier="types">Copier</button></div>
+      <p class="aide">Autorisations</p><div class="a-copier"><code id="portees">openid,profile,email,groups</code><button class="bouton second petit" type="button" data-copier="portees">Copier</button></div>
+      <label for="client">Le « Client ID » qu'Enoria vous donne</label>
+      <input id="client" required autocomplete="off" spellcheck="false" placeholder="ex. 3f8a91c2d04b…">
+      <p class="aide" id="client-deja" hidden>Un Client ID est déjà enregistré : remplissez ce champ seulement pour le remplacer.</p>
+    </section>
+
+    <button class="bouton" type="submit" id="enregistrer">Enregistrer et me connecter avec Enoria</button>
+    <p class="aide">Dès votre première connexion réussie, cette page se ferme. L'espace équipe vous guide ensuite (« Bienvenue : réglons votre paroisse ») : églises, prêtres, horaires, groupes…</p>
+  </form>
+</main>
+<script src="/installation.js"></script>
+</body>
+</html>

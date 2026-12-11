@@ -31,8 +31,11 @@ function wrangler(arguments_, { entree, dossier = '.', echec = 'arret' } = {}) {
 }
 
 async function principal() {
-  const p = lireParoisse(FICHIER);
-  let reglagesChanges = false;
+  // Sur GitHub, le nom du projet reprend celui du dépôt de la paroisse (rien à écrire dans paroisse.json).
+  const depot = (process.env.GITHUB_REPOSITORY || '').split('/')[1] || '';
+  const p = lireParoisse(FICHIER, { projetParDefaut: depot.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) });
+  const projetLu = (() => { try { return !!JSON.parse(fs.readFileSync(FICHIER, 'utf8')).projet; } catch { return true; } })();
+  let reglagesChanges = !projetLu;
   const versionModele = fs.readFileSync('public/version.txt', 'utf8').trim();
 
   // 1. Chaque nuit : rien à faire si la version en ligne est déjà celle du modèle.
@@ -137,11 +140,21 @@ async function principal() {
   dire(rappels.ok ? 'Rappels de la veille à jour.' : 'Les rappels de la veille n\'ont pas pu être publiés (l\'appli, elle, est en ligne). Relancez plus tard.');
 
   // 9. Ce qu'il reste à faire.
+  // Assistant d'installation (/installation) : un code à usage unique, créé une fois, affiché tant que l'installation n'est pas finie.
   if (!p.enoriaClientId) {
-    dire(`À faire : créer le client Enoria (Configuration › Intégrations › Ajouter un client) : type Public ; lien de redirection ${p.adresse}/auth/callback ; types d'autorisation authorization_code,refresh_token ; autorisations openid,profile,email,groups. Puis mettre son « Client ID » dans paroisse.json (champ enoriaClientId).`);
-  } else {
-    dire(`Espace équipe : ${p.adresse}/equipe (connexion avec Enoria, puis « Bienvenue : réglons votre paroisse »).`);
+    const lire = (cle) => { const r = wrangler(['kv', 'key', 'get', cle, '--namespace-id', p.kv, '--remote', '--text'], { echec: 'continuer' }); return r.ok && !/not found|404/i.test(r.sortie) ? r.sortie.trim().split('\n').pop().trim() : ''; };
+    if (!lire('installation:terminee')) {
+      let code = lire('installation:code');
+      if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        code = [0, 1, 2].map(() => Array.from(crypto.randomBytes(4), (o) => alphabet[o % alphabet.length]).join('')).join('-');
+        wrangler(['kv', 'key', 'put', 'installation:code', code, '--namespace-id', p.kv, '--remote']);
+      }
+      dire(`**Suite de l'installation** : ouvrez ${p.adresse}/installation et tapez le code **${code}**. L'assistant vous demande le nom de la paroisse, sa couleur, votre adresse et le client Enoria.`);
+      finir(0);
+    }
   }
+  dire(`Espace équipe : ${p.adresse}/equipe (connexion avec Enoria, puis « Bienvenue : réglons votre paroisse »).`);
   finir(0);
 }
 

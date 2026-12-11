@@ -381,6 +381,12 @@
       for (const [k, u] of Object.entries(contenus.liens || {})) if (u) L[k] = u;
       window.PAROISSE_REGLEE = contenus.paroisse || {};
       appliquerCouleur(contenus.paroisse?.couleur);
+      // Paroisse installée avec l'assistant : le titre et le nom proposé à l'installation sur iPhone suivent son nom court.
+      if (contenus.paroisse?.manifeste && (contenus.paroisse.nomCourt || contenus.paroisse.nom)) {
+        const nomAppli = contenus.paroisse.nomCourt || contenus.paroisse.nom;
+        document.title = nomAppli;
+        document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', nomAppli.slice(0, 20));
+      }
     } catch { /* on garde les valeurs de config.js */ }
   }
   const inscriptionsOuvertes = () => {

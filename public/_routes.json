@@ -1,5 +1,11 @@
 {
   "version": 1,
-  "include": ["/api/*", "/auth/*", "/cal/*", "/logo.webp"],
+  "include": [
+    "/api/*",
+    "/auth/*",
+    "/cal/*",
+    "/logo.webp",
+    "/manifest.webmanifest"
+  ],
   "exclude": []
 }

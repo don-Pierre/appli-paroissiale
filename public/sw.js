@@ -15,7 +15,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (/^\/(api|auth|cal|equipe)/.test(url.pathname)) return;
+  if (/^\/(api|auth|cal|equipe|installation)/.test(url.pathname)) return;
   // Réseau d'abord (dernière version), cache en secours.
   e.respondWith(
     fetch(e.request)

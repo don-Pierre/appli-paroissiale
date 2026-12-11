@@ -1,6 +1,7 @@
 // GET /auth/callback : Enoria renvoie ici après la connexion. On crée une session de 30 jours.
 // Les jetons Enoria ne sont pas conservés : seules l'identité et les droits utiles sont gardés.
 import { lireCookie, cookie, signer, deb64url, DUREES, droits , retenirNom } from '../../lib/outils.js';
+import { clientEnoria, terminerInstallation } from '../../lib/installation.js';
 
 const TOKEN = 'https://web.enoria.app/oauth/token';
 const ISSUER = 'https://web.enoria.app';
@@ -20,6 +21,8 @@ export async function onRequestGet({ request, env }) {
   if (url.searchParams.get('error')) return echec('Enoria a refusé la connexion. Réessayez, ou contactez le secrétariat.');
   if (!env.SECRET) return echec('Secret de session manquant : relancez publier.sh.');
 
+  const client = await clientEnoria(env);
+  if (!client) return echec('Client Enoria non configuré.');
   const [state, verifier] = (lireCookie(request, 'oauth') || '').split('.');
   if (!state || state !== url.searchParams.get('state')) return echec('La connexion a expiré. Recommencez.');
 
@@ -30,7 +33,7 @@ export async function onRequestGet({ request, env }) {
       grant_type: 'authorization_code',
       code: url.searchParams.get('code') || '',
       redirect_uri: url.origin + '/auth/callback',
-      client_id: env.ENORIA_CLIENT_ID,
+      client_id: client,
       code_verifier: verifier,
     }),
   });
@@ -42,7 +45,7 @@ export async function onRequestGet({ request, env }) {
   let id;
   try { id = JSON.parse(new TextDecoder().decode(deb64url(jeton.id_token.split('.')[1]))); } catch { return echec('Réponse Enoria illisible.'); }
   const aud = Array.isArray(id.aud) ? id.aud : [id.aud];
-  if (id.iss !== ISSUER || !aud.includes(env.ENORIA_CLIENT_ID) || (id.exp && id.exp < Date.now() / 1000)) {
+  if (id.iss !== ISSUER || !aud.includes(client) || (id.exp && id.exp < Date.now() / 1000)) {
     return echec('Réponse Enoria non conforme.');
   }
 
@@ -67,6 +70,8 @@ export async function onRequestGet({ request, env }) {
   };
 
   await retenirNom(env, email, session.nom);
+  // Première connexion réussie du secrétariat ou d'un prêtre : l'assistant d'installation se ferme pour toujours.
+  if (d.gestion) await terminerInstallation(env);
   const headers = new Headers({ Location: '/equipe' });
   headers.append('Set-Cookie', cookie('session', await signer(session, env.SECRET), { path: '/', maxAge: DUREES.session }));
   headers.append('Set-Cookie', cookie('oauth', '', { path: '/auth', maxAge: 0 }));
