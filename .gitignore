@@ -1,0 +1,14 @@
+.dev.vars
+.secret_installe
+.notifications_installees
+.agendas_installes
+node_modules/
+.wrangler/
+.turnstile_installe
+.google_installe
+
+# Installation depuis un ordinateur (publier.sh)
+paroisse.json
+icones/
+.stats_installe
+.installation

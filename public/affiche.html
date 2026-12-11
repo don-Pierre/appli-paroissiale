@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiche – l'appli de la paroisse</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff; }
+  .feuille { position: relative; isolation: isolate; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 22mm 20mm 18mm; overflow: hidden; display: flex; flex-direction: column; }
+  .feuille::before { content: ""; position: absolute; z-index: -1; width: 150mm; height: 150mm; border-radius: 50%; background: var(--soleil); right: -62mm; top: -78mm; }
+  .feuille .logo { width: 62mm; height: auto; }
+  .feuille h1 { font-size: 15mm; line-height: 1.05; color: var(--brique); margin: 22mm 0 6mm; max-width: 140mm; }
+  .feuille .accroche { font-size: 6mm; line-height: 1.35; max-width: 150mm; margin: 0; }
+  .feuille ul { list-style: none; padding: 0; margin: 9mm 0 0; font-size: 5.2mm; line-height: 1.4; }
+  .feuille li { display: flex; gap: 4mm; align-items: center; margin: 2.6mm 0; }
+  .feuille li::before { content: ""; flex: none; width: 4.5mm; height: 4.5mm; border-radius: 50%; background: var(--soleil); box-shadow: 0 0 0 1.2mm var(--soleil-voile); }
+  .bas { margin-top: auto; display: flex; gap: 10mm; align-items: center; border-top: .6mm solid var(--ligne); padding-top: 9mm; }
+  #qr { width: 58mm; height: 58mm; flex: none; }
+  #qr svg { width: 100%; height: 100%; display: block; }
+  .bas p { margin: 0 0 2mm; font-size: 5mm; }
+  .bas .adresse { font-family: var(--titre); font-weight: 700; color: var(--brique); font-size: 5.6mm; word-break: break-all; }
+  .bas .autres { font-size: 4.2mm; color: var(--pierre); margin-top: 4mm; }
+  .imprimer { position: fixed; right: 1rem; bottom: 1rem; width: auto; }
+  @media print { .imprimer { display: none; } }
+</style>
+</head>
+<body>
+<div class="feuille">
+  <img class="logo" src="/logo.webp" alt="Logo de la paroisse">
+  <h1>La paroisse dans votre téléphone</h1>
+  <p class="accroche">Une appli gratuite, sans compte à créer, pour faire vos démarches et suivre le caté de vos enfants.</p>
+  <ul>
+    <li>Demander un rendez-vous avec un prêtre</li>
+    <li>Voir les dates du caté et de l'aumônerie, être prévenu des annulations</li>
+    <li>Demander une messe, faire un don</li>
+    <li>Baptême, mariage, confirmation : toutes les infos</li>
+    <li>Confier une intention, donner un coup de main</li>
+  </ul>
+  <div class="bas">
+    <div id="qr" role="img" aria-label="QR code vers l'appli"></div>
+    <div>
+      <p>Scannez avec l'appareil photo de votre téléphone, ou tapez :</p>
+      <p class="adresse" id="adresse"></p>
+      <p class="autres" lang="en">Also in English.</p>
+      <p class="autres" lang="ta" style="margin-top:0">தமிழிலும் கிடைக்கிறது.</p>
+    </div>
+  </div>
+</div>
+<button class="bouton imprimer" type="button">Imprimer</button>
+<script src="/vendor/qrcode.js"></script>
+<script src="/affiche.js"></script>
+</body>
+</html>

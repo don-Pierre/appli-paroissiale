@@ -1,0 +1,2 @@
+pdf.js 6.5.438 (Mozilla, licence Apache 2.0, voir LICENSE), version « legacy ».
+Utilisé par l'espace équipe pour transformer la première page d'une affiche PDF en image (public/equipe.js : preparerAffiche).

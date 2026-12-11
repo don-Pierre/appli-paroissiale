@@ -1,0 +1,18 @@
+# Petit Worker qui déclenche le rappel la veille des séances (voir lib/rappels.js et functions/api/rappels.js).
+# Cloudflare Pages ne sait pas lancer de tâche à heure fixe : ce Worker se réveille et appelle l'appli.
+# Publié par publier.sh (étape « Rappels »).
+name = "appli-paroisse-rappels"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[vars]
+ADRESSE = ""
+
+[[kv_namespaces]]
+binding = "DB"
+id = "A_REMPLIR"
+
+# Heures UTC : 16h et 17h UTC couvrent 18h à Paris en hiver comme en été (l'appli refuse avant 18h).
+[triggers]
+crons = ["0,15,30,45 16,17 * * *"]

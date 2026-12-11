@@ -1,0 +1,15 @@
+Appli paroissiale
+Copyright (C) 2026 Paroisse de Garges-lès-Gonesse
+
+Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les termes de la
+GNU Affero General Public License telle que publiée par la Free Software Foundation, version 3 de la licence,
+ou (à votre choix) toute version ultérieure.
+
+Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE GARANTIE, sans même la garantie
+implicite de QUALITÉ MARCHANDE ou d'ADÉQUATION À UN USAGE PARTICULIER. Voir la GNU Affero General Public License
+pour plus de détails.
+
+Le texte complet de la licence (en anglais, seul texte faisant foi) : https://www.gnu.org/licenses/agpl-3.0.txt
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+Bibliothèques incluses (public/vendor) : pdf.js (Apache License 2.0) et leurs propres licences, compatibles.

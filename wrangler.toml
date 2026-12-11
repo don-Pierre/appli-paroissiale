@@ -1,0 +1,30 @@
+name = "appli-paroisse"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Adresse publique de l'appli (ex. https://paroisse-maville.pages.dev) : remplie par publier.sh.
+ADRESSE_PUBLIQUE = ""
+# Ancienne adresse technique renvoyée vers l'adresse publique (vide = aucune).
+ANCIENNE_ADRESSE = ""
+# Identifiant du client Enoria (connexion à l'espace équipe) : rempli par publier.sh.
+ENORIA_CLIENT_ID = ""
+# Adresse(s) du secrétariat et des prêtres qui ouvrent l'espace équipe la première fois (séparées par des virgules).
+GESTION_EMAILS = ""
+VAPID_SUJET = ""
+# Statistiques de fréquentation (lib/mesures.js) : compte Cloudflare et jeu de données, remplis par publier.sh.
+# La clé de lecture STATS_JETON est un secret, tapé dans publier.sh.
+CF_COMPTE = ""
+MESURES_JEU = "appli_paroisse_mesures"
+
+[[kv_namespaces]]
+binding = "DB"
+id = "A_REMPLIR"
+
+# Mesure d'audience anonyme (gratuite, 3 mois) : voir lib/mesures.js. Facultative.
+# Pour l'activer : dans Cloudflare, Workers et Pages › Analytics Engine, activez le service ;
+# puis retirez les « # » des trois lignes ci-dessous et relancez sh publier.sh.
+# Sans elle, l'appli marche normalement ; seul l'onglet Statistiques › Fréquentation reste vide.
+# [[analytics_engine_datasets]]
+# binding = "MESURES"
+# dataset = "appli_paroisse_mesures"
