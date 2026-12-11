@@ -55,7 +55,10 @@ async function principal() {
   if (!p.kv) {
     const nom = p.projet + '-donnees';
     let liste = [];
-    try { liste = JSON.parse(wrangler(['kv', 'namespace', 'list']).sortie.replace(/^[^[]*/, '')); } catch { liste = []; }
+    // La liste est en JSON, parfois précédée d'avertissements (« ▲ [WARNING] … ») : on prend la ligne qui commence par « [ ».
+    const sortie = wrangler(['kv', 'namespace', 'list']).sortie;
+    const debut = sortie.search(/^\[/m);
+    try { liste = debut >= 0 ? JSON.parse(sortie.slice(debut).replace(/\][^\]]*$/, ']')) : []; } catch { liste = []; }
     const existante = liste.find((n) => n.title === nom);
     if (existante) p.kv = existante.id;
     else {
