@@ -69,10 +69,22 @@ async function principal() {
     dire('Base de données prête.');
     reglagesChanges = true;
   }
-  if (reglagesChanges) fs.writeFileSync(FICHIER, JSON.stringify(p, null, 2) + '\n');
+  // Les réglages complétés (compte, base, adresse réelle) sont gardés dans paroisse.json, sans les champs calculés.
+  const ecrireReglages = () => { const { adresseParDefaut, ...garder } = p; if (adresseParDefaut) garder.adresse = ''; fs.writeFileSync(FICHIER, JSON.stringify(garder, null, 2) + '\n'); };
+  if (reglagesChanges) ecrireReglages();
 
   // 4. Projet Cloudflare Pages (« already exists » est normal).
   wrangler(['pages', 'project', 'create', p.projet, '--production-branch', 'production'], { echec: 'continuer' });
+  // Adresse réellement donnée par Cloudflare (un suffixe est ajouté si <projet>.pages.dev est déjà pris ailleurs).
+  const ligne = wrangler(['pages', 'project', 'list'], { echec: 'continuer' }).sortie.split('\n').find((l) => new RegExp('[│|]\\s*' + p.projet + '\\s*[│|]').test(l)) || '';
+  const domaine = (ligne.match(/[a-z0-9-]+\.pages\.dev/) || [])[0];
+  if (domaine && 'https://' + domaine !== p.pagesDev) {
+    p.pagesDev = 'https://' + domaine;
+    if (p.adresseParDefaut) p.adresse = p.pagesDev;
+    dire('Adresse donnée par Cloudflare : ' + p.pagesDev);
+    reglagesChanges = true;
+  }
+  if (reglagesChanges) ecrireReglages();
 
   // 5. Secrets indispensables, créés une fois : clé de session, clé des notifications.
   const secretsPresents = new Set([...wrangler(['pages', 'secret', 'list', '--project-name', p.projet], { echec: 'continuer' }).sortie.matchAll(/^\s*-\s*([A-Z0-9_]+):/gm)].map((m) => m[1]));

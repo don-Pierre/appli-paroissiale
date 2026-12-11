@@ -29,7 +29,10 @@ export function lireParoisse(fichier) {
   p = { ...EXEMPLE, ...p };
   p.projet = String(p.projet || '').trim().toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]{0,56}[a-z0-9]$/.test(p.projet) || p.projet === 'paroisse-maville') throw new Error('Indiquez le nom court du projet (« projet ») : minuscules, chiffres et tirets, par exemple paroisse-saint-paul.');
-  p.adresse = String(p.adresse || '').trim().replace(/\/+$/, '') || `https://${p.projet}.pages.dev`;
+  // Adresse technique réelle : Cloudflare ajoute un suffixe si <projet>.pages.dev est déjà pris (notée par outils/publier.mjs).
+  p.pagesDev = /^https:\/\/[a-z0-9-]+\.pages\.dev$/.test(p.pagesDev || '') ? p.pagesDev : `https://${p.projet}.pages.dev`;
+  p.adresseParDefaut = !String(p.adresse || '').trim();
+  p.adresse = String(p.adresse || '').trim().replace(/\/+$/, '') || p.pagesDev;
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(p.adresse)) throw new Error('L\'adresse doit commencer par https:// et ne contenir que le nom du site.');
   p.administrateurs = (Array.isArray(p.administrateurs) ? p.administrateurs : String(p.administrateurs || '').split(/[,;\s]+/))
     .map((x) => String(x).trim().toLowerCase()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
@@ -61,7 +64,7 @@ export function appliquer(p, racine = '.') {
     fs.writeFileSync(f(rel), s);
   };
   // L'adresse technique .pages.dev, d'où s'ouvrent les documents quand l'appli a un domaine à elle.
-  const pagesDev = `https://${p.projet}.pages.dev`;
+  const pagesDev = p.pagesDev;
   const adresseDocuments = p.adresse === pagesDev ? '' : pagesDev;
 
   fs.writeFileSync(f('wrangler.toml'), `# Fichier écrit par outils/appliquer-paroisse.mjs d'après paroisse.json : ne pas le modifier à la main.
