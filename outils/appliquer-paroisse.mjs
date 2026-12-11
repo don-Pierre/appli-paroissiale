@@ -23,9 +23,25 @@ export const EXEMPLE = {
   kv: '',                                // identifiant de la base de données (rempli à l'installation)
 };
 
+// paroisse.json est rempli à la main dans le navigateur : les fautes courantes sont corrigées d'elles-mêmes
+// (guillemets typographiques, virgule en trop, adresse sans guillemets dans une liste) ; sinon, un message clair avec la ligne.
+export function lireJSONTolerant(texte) {
+  try { return JSON.parse(texte); } catch { /* on tente de réparer */ }
+  const repare = texte
+    .replace(/^\uFEFF/, '')
+    .replace(/[\u201C\u201D\u201E\u00AB\u00BB]/g, '"')
+    .replace(/,(\s*[}\]])/g, '$1')
+    .replace(/([\[,]\s*)([^\s"\[\]{},][^,\]\n]*?)(\s*(?=[,\]]))/g, (m, avant, valeur, apres) => (/^(true|false|null|-?\d+(\.\d+)?)$/.test(valeur.trim()) ? m : avant + JSON.stringify(valeur.trim()) + apres));
+  try { return JSON.parse(repare); } catch (e) {
+    const pos = Number((String(e.message).match(/position (\d+)/) || [])[1]);
+    const ligne = Number.isFinite(pos) ? repare.slice(0, pos).split('\n').length : null;
+    throw new Error('paroisse.json n\'est pas écrit correctement' + (ligne ? ` (vers la ligne ${ligne})` : '') + '. Chaque texte doit être entre guillemets droits " ", par exemple : "projet": "paroisse-saint-paul", et "administrateurs": ["secretariat@saint-paul.fr"]. Chaque ligne se termine par une virgule, sauf la dernière avant }.');
+  }
+}
+
 export function lireParoisse(fichier) {
   let p;
-  try { p = JSON.parse(fs.readFileSync(fichier, 'utf8')); } catch (e) { throw new Error(`Fichier de réglages illisible (${fichier}) : ${e.message}`); }
+  p = lireJSONTolerant(fs.readFileSync(fichier, 'utf8'));
   p = { ...EXEMPLE, ...p };
   p.projet = String(p.projet || '').trim().toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]{0,56}[a-z0-9]$/.test(p.projet) || p.projet === 'paroisse-maville') throw new Error('Indiquez le nom court du projet (« projet ») : minuscules, chiffres et tirets, par exemple paroisse-saint-paul.');
